@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Sanjeev's Mart</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f8f5f0;color:#1a1a2e;min-height:100vh}
+:root{--accent:#e94560;--dark:#1a1a2e;--muted:#8a8a9a;--border:#e8e4de;--green:#27ae60}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:#f8f5f0;position:relative}
+.header{background:var(--dark);color:#fff;padding:14px 18px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.3)}
+.header-top{display:flex;justify-content:space-between;align-items:center}
+.shop-name{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;letter-spacing:-0.5px}
+.shop-name span{color:var(--accent)}
+.tagline{font-size:10px;color:#aaa;margin-top:1px;letter-spacing:1px;text-transform:uppercase}
+.cart-btn{background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px}
+.badge{background:#fff;color:var(--accent);border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin-left:4px}
+.banner{background:linear-gradient(90deg,#e94560,#f7971e);color:#fff;text-align:center;padding:8px;font-size:12px;font-weight:600}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--border);display:flex;z-index:100;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+.nav-item{flex:1;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--muted);font-size:10px;font-weight:500;border:none;background:none;position:relative}
+.nav-item.active{color:var(--accent)}
+.nav-icon{font-size:22px;line-height:1}
+.page-wrap{padding:0 0 80px}
+.page{display:none}
+.page.active{display:block}
+.search-bar{margin:14px 14px 0;position:relative}
+.search-bar input{width:100%;padding:11px 14px 11px 40px;border:1.5px solid var(--border);border-radius:12px;font-size:14px;background:#fff;outline:none;font-family:'DM Sans',sans-serif}
+.search-bar input:focus{border-color:var(--accent)}
+.s-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none}
+.cats{display:flex;gap:8px;padding:12px 14px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--muted)}
+.chip.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px 14px}
+.prod-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.prod-img{height:130px;display:flex;align-items:center;justify-content:center;font-size:52px;background:linear-gradient(135deg,#f8f5f0,#eee);overflow:hidden}
+.prod-img img{width:100%;height:100%;object-fit:cover}
+.prod-info{padding:10px}
+.prod-badge{display:inline-block;background:#e8f8ef;color:var(--green);font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-bottom:4px}
+.prod-name{font-size:13px;font-weight:600;line-height:1.3;margin-bottom:3px}
+.prod-unit{font-size:11px;color:var(--muted)}
+.prod-price{font-size:16px;font-weight:700;color:var(--accent);margin:6px 0}
+.add-btn{width:100%;padding:7px;border:none;background:var(--dark);color:#fff;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.add-btn:active{background:var(--accent)}
+.out-stock{background:#ddd;color:#999;cursor:default}
+.section-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;padding:16px 14px 8px;color:var(--dark)}
+.cart-item{background:#fff;border-radius:14px;margin:0 14px 10px;padding:12px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.ci-thumb{width:54px;height:54px;border-radius:10px;overflow:hidden;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.ci-thumb img{width:100%;height:100%;object-fit:cover}
+.ci-info{flex:1}
+.ci-name{font-size:13px;font-weight:600}
+.ci-unit{font-size:11px;color:var(--muted)}
+.ci-price{font-size:15px;font-weight:700;color:var(--accent)}
+.qty-ctrl{display:flex;align-items:center;gap:8px;margin-top:6px}
+.qty-btn{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border);background:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700}
+.qty-num{font-size:14px;font-weight:600;min-width:20px;text-align:center}
+.del-btn{background:none;border:none;font-size:18px;cursor:pointer;padding:4px;margin-left:auto}
+.order-summary{margin:8px 14px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;color:var(--muted)}
+.sum-total{display:flex;justify-content:space-between;font-size:16px;font-weight:700;color:var(--dark);border-top:1.5px dashed var(--border);margin-top:8px;padding-top:10px}
+.cod-note{background:#fff8e1;border:1.5px solid #ffe082;border-radius:10px;padding:10px 14px;margin:10px 14px;font-size:12px;font-weight:600;color:#b8860b;text-align:center}
+.place-btn{margin:12px 14px;width:calc(100% - 28px);padding:15px;background:var(--accent);color:#fff;border:none;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty .big{font-size:52px;margin-bottom:12px}
+.empty p{font-size:14px;line-height:1.6}
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px;max-height:90vh;overflow-y:auto}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-hdr h3{font-family:'Playfair Display',serif;font-size:20px;font-weight:900}
+.close-btn{background:#f0f0f0;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px}
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.fg input,.fg textarea{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;background:#fff}
+.fg input:focus,.fg textarea:focus{border-color:var(--accent)}
+/* ORDERS */
+.order-card{background:#fff;border-radius:14px;margin:0 14px 12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.order-id{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.o-status{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;margin:4px 0}
+.s-pending{background:#fff3e0;color:#e65100}
+.s-confirmed{background:#e8f5e9;color:#2e7d32}
+.s-delivered{background:#e3f2fd;color:#1565c0}
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 220px);padding:0 14px}
+.messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px 0;scrollbar-width:none}
+.messages::-webkit-scrollbar{display:none}
+.msg{max-width:76%;padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.5;word-break:break-word}
+.msg.user{align-self:flex-end;background:var(--dark);color:#fff;border-bottom-right-radius:4px}
+.msg.admin{align-self:flex-start;background:#fff;color:var(--dark);border-bottom-left-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.msg-time{font-size:10px;opacity:.6;margin-top:3px;text-align:right}
+.chat-input-row{display:flex;gap:8px;padding:10px 0}
+.chat-input-row input{flex:1;padding:12px 16px;border:1.5px solid var(--border);border-radius:24px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;background:#fff}
+.send-btn{width:44px;height:44px;border-radius:50%;background:var(--accent);border:none;color:#fff;font-size:18px;cursor:pointer}
+/* ADMIN */
+.admin-login{padding:40px 20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.admin-login h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:900}
+.admin-login input{width:100%;max-width:300px;padding:12px 16px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;outline:none;font-family:'DM Sans',sans-serif;text-align:center}
+.admin-login button{width:100%;max-width:300px;padding:13px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.pw-err{font-size:12px;color:var(--accent);font-weight:600}
+.admin-tabs{display:flex;overflow-x:auto;border-bottom:2px solid var(--border);margin:0 14px;scrollbar-width:none}
+.admin-tabs::-webkit-scrollbar{display:none}
+.atab{padding:10px 16px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-2px}
+.atab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.admin-sec{padding:14px;display:none}
+.admin-sec.active{display:block}
+.srow{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.srow label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.srow input{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;font-family:'DM Sans',sans-serif}
+.save-btn{width:100%;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:6px}
+.prod-form{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.prod-form h4{font-size:15px;font-weight:700;margin-bottom:12px}
+.fr{margin-bottom:10px}
+.fr label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.fr input,.fr textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;font-family:'DM Sans',sans-serif;background:#fff}
+.fr input:focus{border-color:var(--accent)}
+.btn-row{display:flex;gap:8px;margin-top:10px}
+.btn-p{flex:1;padding:10px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;background:var(--dark);color:#fff}
+.btn-d{flex:1;padding:10px;border:1.5px solid #f5b7b1;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;background:#fee;color:#c0392b}
+.pac{background:#fff;border-radius:12px;padding:10px;margin-bottom:10px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.pac-thumb{width:52px;height:52px;border-radius:10px;overflow:hidden;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.pac-thumb img{width:100%;height:100%;object-fit:cover}
+.pac-info{flex:1}
+.pac-name{font-size:13px;font-weight:700}
+.pac-meta{font-size:11px;color:var(--muted)}
+.pac-price{font-size:14px;font-weight:700;color:var(--accent)}
+.pac-actions{display:flex;gap:6px}
+.icon-btn{width:32px;height:32px;border-radius:8px;border:1.5px solid var(--border);background:#fff;cursor:pointer;font-size:14px}
+/* IMG UPLOAD */
+.img-upload{width:100%;height:140px;border:2px dashed var(--border);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:#fafafa;position:relative;overflow:hidden}
+.img-upload:hover{border-color:var(--accent)}
+.img-upload img{width:100%;height:100%;object-fit:cover}
+.img-upload-overlay{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:4px}
+.img-upload-overlay span{font-size:11px;font-weight:600}
+.img-hint{font-size:11px;color:var(--muted);text-align:center;margin-top:4px}
+/* TOAST */
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 20px;border-radius:24px;font-size:13px;font-weight:600;z-index:500;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+/* SUCCESS */
+.success{text-align:center;padding:50px 20px}
+.success .big{font-size:72px;margin-bottom:16px}
+.success h2{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;margin-bottom:8px}
+.success p{color:var(--muted);font-size:14px;line-height:1.6}
+.success button{margin-top:20px;padding:12px 28px;background:var(--dark);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header" id="appHeader">
+    <div class="header-top">
+      <div>
+        <div class="shop-name" id="headerShopName" id="secretTap" onclick="handleSecretTap()">Sanjeev's <span>Mart</span></div>
+        <div class="tagline" id="headerTagline">Fresh Finds • Fast Delivery</div>
+      </div>
+      <button class="cart-btn" onclick="goTo('cart')">
+        🛒 Cart <span class="badge" id="cartBadge" style="display:none">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- BANNER -->
+  <div class="banner" id="appBanner">🎉 Free delivery on orders above ₹500!</div>
+
+  <div class="page-wrap">
+
+    <!-- SHOP PAGE -->
+    <div class="page active" id="page-shop">
+      <div class="search-bar">
+        <span class="s-icon">🔍</span>
+        <input type="text" placeholder="Search products..." oninput="renderShop()" id="searchInput"/>
+      </div>
+      <div class="cats" id="catChips"></div>
+      <div class="products" id="productGrid"></div>
+    </div>
+
+    <!-- CART PAGE -->
+    <div class="page" id="page-cart">
+      <div class="section-title">Your Cart</div>
+      <div id="cartItems"></div>
+      <div id="cartSummary"></div>
+    </div>
+
+    <!-- ORDERS PAGE -->
+    <div class="page" id="page-orders">
+      <div id="ordersContent"></div>
+    </div>
+
+    <!-- CHAT PAGE -->
+    <div class="page" id="page-chat">
+      <div class="section-title">Chat with Us</div>
+      <div class="chat-wrap">
+        <div class="messages" id="messages"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+          <button class="send-btn" onclick="sendMsg()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN PAGE -->
+    <div class="page" id="page-admin">
+      <div id="adminContent"></div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-shop" onclick="goTo('shop')"><span class="nav-icon">🏪</span>Shop</button>
+    <button class="nav-item" id="nav-cart" onclick="goTo('cart')"><span class="nav-icon">🛒</span>Cart</button>
+    <button class="nav-item" id="nav-orders" onclick="goTo('orders')"><span class="nav-icon">📦</span>Orders</button>
+    <button class="nav-item" id="nav-chat" onclick="goTo('chat')"><span class="nav-icon">💬</span>Chat</button>
+    <button class="nav-item" id="nav-admin" onclick="goTo('admin')" style="display:none"><span class="nav-icon">⚙️</span>Admin</button>
+  </nav>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="overlay" id="orderModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3>Delivery Details</h3>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="fg"><label>Full Name</label><input id="oName" placeholder="Your name"/></div>
+    <div class="fg"><label>Phone Number</label><input id="oPhone" type="tel" placeholder="10-digit mobile"/></div>
+    <div class="fg"><label>Delivery Address</label><textarea id="oAddress" rows="3" placeholder="House/Street/Area, City"></textarea></div>
+    <div class="cod-note">💵 Cash on Delivery</div>
+    <div style="padding:10px 0 0;display:flex;justify-content:space-between;font-size:16px;font-weight:700;color:#1a1a2e">
+      <span>Total</span><span id="modalTotal"></span>
+    </div>
+    <button class="place-btn" style="margin:12px 0 0" onclick="confirmOrder()">✅ Confirm Order</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const ADMIN_PASS = "admin123";
+
+let settings = {
+  shopName: "Sanjeev's Mart",
+  tagline: "Fresh Finds • Fast Delivery",
+  headerBg: "#1a1a2e",
+  bannerText: "🎉 Free delivery on orders above ₹500!",
+  deliveryNote: "Cash on Delivery Only",
+  address: "Dibrugarh, Assam"
+};
+
+let products = [
+  {id:1,name:"Fresh Mustard Oil",price:180,unit:"1 Litre",category:"Oil & Ghee",stock:50,imageUrl:"",emoji:"🫙",description:"Pure cold-pressed mustard oil."},
+  {id:2,name:"Premium Rice",price:65,unit:"1 kg",category:"Grains",stock:200,imageUrl:"",emoji:"🌾",description:"Premium quality Joha rice."},
+  {id:3,name:"Organic Honey",price:320,unit:"500g",category:"Natural",stock:30,imageUrl:"",emoji:"🍯",description:"100% natural forest honey."},
+  {id:4,name:"Bamboo Pickle",price:120,unit:"250g",category:"Pickles",stock:40,imageUrl:"",emoji:"🥒",description:"Traditional Assamese bamboo shoot pickle."},
+  {id:5,name:"Black Sesame",price:90,unit:"200g",category:"Spices",stock:60,imageUrl:"",emoji:"🌱",description:"Roasted black sesame seeds."},
+];
+
+let cart = [];
+let orders = [];
+let messages = [{from:"admin",text:"👋 Welcome! How can I help you?",time:"10:00 AM"}];
+let adminLoggedIn = false;
+let activeCat = "All";
+let editId = null;
+let showNewForm = false;
+let adminTab = "products";
+let formImageUrl = "";
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function fmt(p){return "₹"+p.toLocaleString("en-IN")}
+function genId(){return Date.now()+Math.floor(Math.random()*1000)}
+function now(){return new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}
+
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2500);
+}
+
+function goTo(tab){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  document.getElementById("page-"+tab).classList.add("active");
+  document.getElementById("nav-"+tab).classList.add("active");
+  if(tab==="shop") renderShop();
+  if(tab==="cart") renderCart();
+  if(tab==="orders") renderOrders();
+  if(tab==="admin") renderAdmin();
+  if(tab==="chat") scrollChat();
+  window.scrollTo(0,0);
+}
+
+// ── SHOP ──────────────────────────────────────────────────────────────────────
+function renderShop(){
+  const q = (document.getElementById("searchInput")||{}).value||"";
+  const cats = ["All",...new Set(products.map(p=>p.category))];
+  
+  // chips
+  let chips="";
+  cats.forEach(c=>{
+    chips+=`<button class="chip${activeCat===c?" active":""}" onclick="setCat('${c}')">${c}</button>`;
+  });
+  document.getElementById("catChips").innerHTML=chips;
+
+  // grid
+  const filtered = products.filter(p=>
+    (activeCat==="All"||p.category===activeCat) &&
+    p.name.toLowerCase().includes(q.toLowerCase())
+  );
+
+  if(!filtered.length){
+    document.getElementById("productGrid").innerHTML=`<div style="grid-column:1/-1" class="empty"><div class="big">🔍</div><p>No products found</p></div>`;
+    return;
+  }
+
+  let html="";
+  filtered.forEach(p=>{
+    const imgHtml = p.imageUrl
+      ? `<img src="${p.imageUrl}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover">`
+      : p.emoji||"📦";
+    const btn = p.stock===0
+      ? `<button class="add-btn out-stock" disabled>Out of Stock</button>`
+      : `<button class="add-btn" onclick="addToCart(${p.id})">+ Add</button>`;
+    html+=`
+    <div class="prod-card">
+      <div class="prod-img">${imgHtml}</div>
+      <div class="prod-info">
+        <div class="prod-badge">${p.category}</div>
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-unit">${p.unit}</div>
+        <div class="prod-price">${fmt(p.price)}</div>
+        ${btn}
+      </div>
+    </div>`;
+  });
+  document.getElementById("productGrid").innerHTML=html;
+}
+
+function setCat(c){activeCat=c;renderShop();}
+
+function addToCart(id){
+  const p=products.find(x=>x.id===id); if(!p||p.stock===0) return;
+  const ex=cart.find(x=>x.id===id);
+  if(ex) ex.qty++;
+  else cart.push({...p,qty:1});
+  updateCartBadge();
+  toast("Added to cart 🛒");
+}
+
+function updateCartBadge(){
+  const count=cart.reduce((s,i)=>s+i.qty,0);
+  const b=document.getElementById("cartBadge");
+  b.textContent=count; b.style.display=count>0?"inline-flex":"none";
+}
+
+// ── CART ──────────────────────────────────────────────────────────────────────
+function renderCart(){
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  if(!cart.length){
+    document.getElementById("cartItems").innerHTML=`<div class="empty" style="padding-top:60px"><div class="big">🛒</div><p>Your cart is empty!<br/>Add some products.</p></div>`;
+    document.getElementById("cartSummary").innerHTML="";
+    return;
+  }
+  let html="";
+  cart.forEach(item=>{
+    const thumb=item.imageUrl
+      ? `<img src="${item.imageUrl}" alt="${item.name}">`
+      : (item.emoji||"📦");
+    html+=`
+    <div class="cart-item">
+      <div class="ci-thumb">${thumb}</div>
+      <div class="ci-info">
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-unit">${item.unit}</div>
+        <div class="ci-price">${fmt(item.price*item.qty)}</div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+          <button class="del-btn" onclick="removeItem(${item.id})">🗑️</button>
+        </div>
+      </div>
+    </div>`;
+  });
+  document.getElementById("cartItems").innerHTML=html;
+  document.getElementById("cartSummary").innerHTML=`
+    <div class="order-summary">
+      <div class="sum-row"><span>Subtotal</span><span>${fmt(total)}</span></div>
+      <div class="sum-row"><span>Delivery</span><span style="color:var(--green)">FREE</span></div>
+      <div class="sum-total"><span>Total</span><span>${fmt(total)}</span></div>
+    </div>
+    <div class="cod-note">💵 ${settings.deliveryNote}</div>
+    <button class="place-btn" onclick="openModal()">Proceed to Order →</button>`;
+}
+
+function changeQty(id,d){
+  const i=cart.find(x=>x.id===id); if(!i) return;
+  i.qty=Math.max(0,i.qty+d);
+  if(i.qty===0) cart=cart.filter(x=>x.id!==id);
+  updateCartBadge(); renderCart();
+}
+function removeItem(id){cart=cart.filter(x=>x.id!==id);updateCartBadge();renderCart();}
+
+function openModal(){
+  if(!cart.length){toast("Cart is empty");return;}
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById("modalTotal").textContent=fmt(total);
+  document.getElementById("orderModal").classList.add("open");
+}
+function closeModal(){document.getElementById("orderModal").classList.remove("open");}
+
+function confirmOrder(){
+  const name=document.getElementById("oName").value.trim();
+  const phone=document.getElementById("oPhone").value.trim();
+  const addr=document.getElementById("oAddress").value.trim();
+  if(!name||!phone||!addr){toast("Please fill all fields");return;}
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const order={
+    id:"ORD"+Date.now().toString().slice(-6),
+    items:[...cart],total,
+    customer:{name,phone,address:addr},
+    status:"Pending",
+    time:new Date().toLocaleString("en-IN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"})
+  };
+  orders.unshift(order);
+  cart=[];
+  updateCartBadge();
+  closeModal();
+  messages.push({from:"admin",text:`✅ Order #${order.id} placed! Total: ${fmt(order.total)}. Cash on delivery.`,time:now()});
+  goTo("orders");
+}
+
+// ── ORDERS ────────────────────────────────────────────────────────────────────
+function renderOrders(){
+  if(!orders.length){
+    document.getElementById("ordersContent").innerHTML=`<div class="empty" style="padding-top:60px"><div class="big">📦</div><p>No orders yet!</p></div>`;
+    return;
+  }
+  let html=`<div class="section-title">My Orders</div>`;
+  orders.forEach(o=>{
+    const sc=o.status.toLowerCase();
+    html+=`
+    <div class="order-card">
+      <div class="order-id">Order #${o.id} · ${o.time}</div>
+      <span class="o-status s-${sc}">${o.status}</span>
+      <div style="font-size:12px;color:var(--muted);margin:4px 0">${o.items.map(i=>`${i.name} ×${i.qty}`).join(", ")}</div>
+      <div style="font-size:15px;font-weight:700;color:var(--accent)">${fmt(o.total)} <span style="font-size:11px;font-weight:400;color:var(--muted)">· Cash on Delivery</span></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">📍 ${o.customer.address}</div>
+    </div>`;
+  });
+  document.getElementById("ordersContent").innerHTML=html;
+}
+
+// ── CHAT ──────────────────────────────────────────────────────────────────────
+function renderMessages(){
+  let html="";
+  messages.forEach(m=>{
+    html+=`<div class="msg ${m.from}">${m.text}<div class="msg-time">${m.time}</div></div>`;
+  });
+  document.getElementById("messages").innerHTML=html;
+  scrollChat();
+}
+
+function scrollChat(){
+  const el=document.getElementById("messages");
+  if(el) el.scrollTop=el.scrollHeight;
+}
+
+function sendMsg(){
+  const inp=document.getElementById("chatInput");
+  const txt=inp.value.trim(); if(!txt) return;
+  messages.push({from:"user",text:txt,time:now()});
+  inp.value=""; renderMessages();
+  setTimeout(()=>{
+    messages.push({from:"admin",text:"Thanks for your message! We'll reply soon. 😊",time:now()});
+    renderMessages();
+  },1000);
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────────────────
+function renderAdmin(){
+  if(!adminLoggedIn){
+    document.getElementById("adminContent").innerHTML=`
+      <div class="admin-login">
+        <div style="font-size:52px">⚙️</div>
+        <h2>Admin Login</h2>
+        <input type="password" id="pwInput" placeholder="Enter password" onkeydown="if(event.key==='Enter')tryLogin()"/>
+        <div class="pw-err" id="pwErr" style="display:none">❌ Wrong password. Try again.</div>
+        <button onclick="tryLogin()">Login</button>
+        <div style="font-size:12px;color:#aaa">Default: admin123</div>
+      </div>`;
+    return;
+  }
+  renderAdminPanel();
+}
+
+function tryLogin(){
+  const pw=(document.getElementById("pwInput")||{}).value||"";
+  if(pw===ADMIN_PASS){adminLoggedIn=true;renderAdminPanel();}
+  else{
+    const e=document.getElementById("pwErr");
+    if(e){e.style.display="block";}
+    toast("Wrong password ❌");
+  }
+}
+
+function renderAdminPanel(){
+  const tabs=["products","orders","settings","chat"];
+  const labels=["📦 Products","🧾 Orders","⚙️ Settings","💬 Messages"];
+  let tabHtml=tabs.map((t,i)=>`<div class="atab${adminTab===t?" active":""}" onclick="setAdminTab('${t}')">${labels[i]}</div>`).join("");
+
+  document.getElementById("adminContent").innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 14px 0">
+      <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:900">Admin Panel</div>
+      <button style="background:none;border:1px solid #ddd;padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;color:#c0392b" onclick="adminLogout()">Logout 🚪</button>
+    </div>
+    <div class="admin-tabs">${tabHtml}</div>
+    <div id="adminTabContent"></div>`;
+  renderAdminTab();
+}
+
+function setAdminTab(t){adminTab=t;renderAdminPanel();}
+function adminLogout(){adminLoggedIn=false;renderAdmin();}
+function renderAdminTab(){
+  const el=document.getElementById("adminTabContent");
+  if(adminTab==="products") el.innerHTML=renderProductsTab();
+  if(adminTab==="orders") el.innerHTML=renderOrdersTab();
+  if(adminTab==="settings") el.innerHTML=renderSettingsTab();
+  if(adminTab==="chat") el.innerHTML=renderChatTab();
+  
+  // attach file input listener for photo upload
+  const fi=document.getElementById("photoFileInput");
+  if(fi) fi.addEventListener("change",handlePhotoUpload);
+}
+
+function renderProductsTab(){
+  const formHtml = (showNewForm||editId!==null) ? buildProdForm() : "";
+  let list="";
+  products.forEach(p=>{
+    const thumb=p.imageUrl?`<img src="${p.imageUrl}" alt="${p.name}">`:(p.emoji||"📦");
+    list+=`
+    <div class="pac">
+      <div class="pac-thumb">${thumb}</div>
+      <div class="pac-info">
+        <div class="pac-name">${p.name}</div>
+        <div class="pac-meta">${p.unit} · Stock: ${p.stock}</div>
+        <div class="pac-price">${fmt(+p.price)}</div>
+      </div>
+      <div class="pac-actions">
+        <button class="icon-btn" onclick="startEdit(${p.id})">✏️</button>
+        <button class="icon-btn" onclick="deleteProd(${p.id})">🗑️</button>
+      </div>
+    </div>`;
+  });
+  return `
+    <div style="padding:14px">
+      <button class="save-btn" style="margin-bottom:12px" onclick="toggleNewForm()">${showNewForm?"✕ Cancel":"➕ Add New Product"}</button>
+      ${formHtml}
+      ${list}
+    </div>`;
+}
+
+function buildProdForm(){
+  const p = editId!==null ? products.find(x=>x.id===editId) : null;
+  const v=(f,def="")=>p?(p[f]||def):(f==="emoji"?"📦":def);
+  const previewHtml = formImageUrl
+    ? `<img src="${formImageUrl}" alt="preview" style="width:100%;height:100%;object-fit:cover">
+       <div class="img-upload-overlay"><span>📷</span><span>Tap to change</span></div>`
+    : `<div style="font-size:32px">📷</div>
+       <div style="font-size:13px;font-weight:600;color:#555;margin-top:4px">Upload Photo</div>
+       <div class="img-hint">Choose from Gallery or Camera</div>`;
+  return `
+    <div class="prod-form">
+      <h4>${editId!==null?"✏️ Edit Product":"➕ New Product"}</h4>
+      <div class="fr">
+        <label>Product Photo (Gallery / Camera)</label>
+        <div class="img-upload" onclick="document.getElementById('photoFileInput').click()">${previewHtml}</div>
+        <input type="file" id="photoFileInput" accept="image/*" capture="environment" style="display:none"/>
+        ${formImageUrl?`<button onclick="removeFormPhoto()" style="margin-top:6px;width:100%;padding:7px;background:#fee;color:#c0392b;border:1.5px solid #f5b7b1;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer">🗑️ Remove Photo</button>`:""}
+      </div>
+      <div class="fr"><label>Product Name</label><input id="f_name" value="${v("name")}"/></div>
+      <div class="fr"><label>Price (₹)</label><input id="f_price" type="number" value="${v("price")}"/></div>
+      <div class="fr"><label>Unit (e.g. 1 kg, 1 piece)</label><input id="f_unit" value="${v("unit")}"/></div>
+      <div class="fr"><label>Category</label><input id="f_cat" value="${v("category")}"/></div>
+      <div class="fr"><label>Stock Quantity</label><input id="f_stock" type="number" value="${v("stock")}"/></div>
+      <div class="fr"><label>Emoji (shown if no photo)</label><input id="f_emoji" value="${v("emoji","📦")}"/></div>
+      <div class="fr"><label>Description</label><textarea id="f_desc" rows="2">${v("description")}</textarea></div>
+      <div class="btn-row">
+        <button class="btn-p" onclick="saveProd()">${editId!==null?"Save Changes":"Add Product"}</button>
+        <button class="btn-d" onclick="cancelForm()">Cancel</button>
+      </div>
+    </div>`;
+}
+
+function handlePhotoUpload(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{formImageUrl=ev.target.result;renderAdminTab();};
+  reader.readAsDataURL(file);
+}
+
+function removeFormPhoto(){formImageUrl="";renderAdminTab();}
+
+function toggleNewForm(){
+  showNewForm=!showNewForm; editId=null; formImageUrl="";
+  renderAdminTab();
+}
+
+function startEdit(id){
+  editId=id; showNewForm=false;
+  const p=products.find(x=>x.id===id);
+  formImageUrl=p.imageUrl||"";
+  renderAdminTab();
+}
+
+function cancelForm(){showNewForm=false;editId=null;formImageUrl="";renderAdminTab();}
+
+function saveProd(){
+  const name=(document.getElementById("f_name")||{}).value||"";
+  const price=+(document.getElementById("f_price")||{}).value||0;
+  const unit=(document.getElementById("f_unit")||{}).value||"";
+  const category=(document.getElementById("f_cat")||{}).value||"";
+  const stock=+(document.getElementById("f_stock")||{}).value||0;
+  const emoji=(document.getElementById("f_emoji")||{}).value||"📦";
+  const description=(document.getElementById("f_desc")||{}).value||"";
+  if(!name||!price){toast("Fill name & price");return;}
+
+  if(editId!==null){
+    products=products.map(p=>p.id===editId?{...p,name,price,unit,category,stock,emoji,description,imageUrl:formImageUrl}:p);
+    editId=null; toast("Product updated ✅");
+  } else {
+    products.push({id:genId(),name,price,unit,category,stock,emoji,description,imageUrl:formImageUrl});
+    showNewForm=false; toast("Product added ✅");
+  }
+  formImageUrl="";
+  renderAdminTab();
+}
+
+function deleteProd(id){
+  products=products.filter(p=>p.id!==id);
+  toast("Deleted"); renderAdminTab();
+}
+
+function renderOrdersTab(){
+  if(!orders.length) return `<div style="padding:14px"><div class="empty"><div class="big">📦</div><p>No orders yet</p></div></div>`;
+  let html=`<div style="padding:14px"><div style="font-size:13px;color:var(--muted);margin-bottom:12px">Total: ${orders.length} orders</div>`;
+  orders.forEach(o=>{
+    const sc=o.status.toLowerCase();
+    const btns=["Pending","Confirmed","Delivered"].map(s=>
+      `<button onclick="setOrderStatus('${o.id}','${s}')" style="flex:1;padding:6px 4px;font-size:11px;background:${o.status===s?"var(--dark)":"#f5f5f5"};color:${o.status===s?"#fff":"#555"};border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600">${s}</button>`
+    ).join("");
+    html+=`
+    <div class="order-card">
+      <div class="order-id">#${o.id} · ${o.time}</div>
+      <div style="font-size:13px;font-weight:600;margin:4px 0">👤 ${o.customer.name} · 📞 ${o.customer.phone}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">📍 ${o.customer.address}</div>
+      <span class="o-status s-${sc}">${o.status}</span>
+      <div style="font-size:12px;color:var(--muted);margin:4px 0">${o.items.map(i=>`${i.name} ×${i.qty}`).join(", ")}</div>
+      <div style="font-size:15px;font-weight:700;color:var(--accent)">${fmt(o.total)}</div>
+      <div style="display:flex;gap:6px;margin-top:8px">${btns}</div>
+    </div>`;
+  });
+  return html+"</div>";
+}
+
+function setOrderStatus(id,s){
+  orders=orders.map(o=>o.id===id?{...o,status:s}:o);
+  toast("Status: "+s); renderAdminTab();
+}
+
+function renderSettingsTab(){
+  return `
+    <div style="padding:14px">
+      <div class="srow"><label>Shop Name</label><input id="s_name" value="${settings.shopName}"/></div>
+      <div class="srow"><label>Tagline</label><input id="s_tag" value="${settings.tagline}"/></div>
+      <div class="srow"><label>Header Color (hex)</label><input id="s_hbg" value="${settings.headerBg}"/></div>
+      <div class="srow"><label>Banner Text</label><input id="s_ban" value="${settings.bannerText}"/></div>
+      <div class="srow"><label>Delivery Note</label><input id="s_del" value="${settings.deliveryNote}"/></div>
+      <div class="srow"><label>Address</label><input id="s_addr" value="${settings.address}"/></div>
+      <button class="save-btn" onclick="saveSettings()">💾 Save Settings</button>
+    </div>`;
+}
+
+function saveSettings(){
+  settings.shopName=document.getElementById("s_name").value;
+  settings.tagline=document.getElementById("s_tag").value;
+  settings.headerBg=document.getElementById("s_hbg").value;
+  settings.bannerText=document.getElementById("s_ban").value;
+  settings.deliveryNote=document.getElementById("s_del").value;
+  settings.address=document.getElementById("s_addr").value;
+  // apply
+  document.getElementById("appHeader").style.background=settings.headerBg;
+  document.getElementById("appBanner").textContent=settings.bannerText;
+  document.getElementById("appBanner").style.display=settings.bannerText?"block":"none";
+  // shop name
+  const parts=settings.shopName.split("'");
+  document.getElementById("headerShopName").innerHTML=parts.length>1?`${parts[0]}'<span>${parts[1]}</span>`:settings.shopName;
+  document.getElementById("headerTagline").textContent=settings.tagline;
+  toast("Settings saved ✅");
+}
+
+function renderChatTab(){
+  let msgs="";
+  messages.forEach(m=>{
+    const who=m.from==="admin"?"🛍 Admin":"👤 Customer";
+    const col=m.from==="admin"?"var(--accent)":"var(--dark)";
+    msgs+=`<div style="padding:6px 0;border-bottom:1px solid #f0f0f0;font-size:13px">
+      <strong style="color:${col}">${who}</strong>: ${m.text}
+      <span style="font-size:10px;color:var(--muted);margin-left:8px">${m.time}</span></div>`;
+  });
+  return `
+    <div style="padding:14px">
+      <div style="background:#fff;border-radius:14px;padding:14px;max-height:280px;overflow-y:auto;margin-bottom:12px">${msgs||"<p style='color:var(--muted);font-size:13px'>No messages yet</p>"}</div>
+      <div style="display:flex;gap:8px">
+        <input id="adminMsgInput" style="flex:1;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;outline:none;font-family:'DM Sans',sans-serif" placeholder="Reply to customer..." onkeydown="if(event.key==='Enter')sendAdminMsg()"/>
+        <button class="send-btn" onclick="sendAdminMsg()">➤</button>
+      </div>
+    </div>`;
+}
+
+function sendAdminMsg(){
+  const inp=document.getElementById("adminMsgInput");
+  const txt=(inp||{}).value||""; if(!txt.trim()) return;
+  messages.push({from:"admin",text:txt,time:now()});
+  inp.value=""; toast("Message sent"); renderAdminTab();
+}
+
+// ── SECRET ADMIN TAP ─────────────────────────────────────────────────────────
+let tapCount=0, tapTimer=null;
+function handleSecretTap(){
+  tapCount++;
+  clearTimeout(tapTimer);
+  if(tapCount>=5){
+    tapCount=0;
+    document.getElementById("nav-admin").style.display="flex";
+    goTo("admin");
+    toast("🔐 Admin access unlocked");
+    return;
+  }
+  tapTimer=setTimeout(()=>{tapCount=0;},1500);
+}
+
+function adminLogout(){
+  adminLoggedIn=false;
+  document.getElementById("nav-admin").style.display="none";
+  goTo("shop");
+  toast("Logged out 👋");
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderShop();
+renderMessages();
+</script>
+</body>
+</html>
